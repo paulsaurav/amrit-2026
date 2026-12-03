@@ -45,8 +45,8 @@ export default function Contact() {
                   <div>
                     <div className="font-semibold text-lg">Call Us</div>
                     <p className="text-black/70 mt-1">For immediate assistance</p>
-                    <a href="tel:+917002816218" className="mt-2 block text-green-600 font-medium">
-                      +91 70028 16218
+                    <a href="tel:+919098882420" className="mt-2 block text-green-600 font-medium">
+                      +91 90988 82420
                     </a>
                   </div>
                 </div>
