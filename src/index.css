@@ -115,3 +115,16 @@ h1, h2, h3, h4, h5, p, span, a, button {
     animation: marquee 16s linear infinite;
   }
 }
+
+
+/* Notice modal */
+@keyframes noticeFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes noticePopIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-notice-fade { animation: noticeFadeIn 0.2s ease-out both; }
+.animate-notice-pop  { animation: noticePopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
