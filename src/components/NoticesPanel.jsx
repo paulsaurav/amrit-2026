@@ -1,5 +1,5 @@
-import React from "react";
-// import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 /** Helper: Contentful fetch + asset resolution */
 /* Contentful-backed notices, kept for reference until the 2026 notices are published.
@@ -53,111 +53,176 @@ async function fetchNotices() {
 }
 */
 
-/** Preview renderer for different mime types */
-function Preview({ url, contentType }) {
-  if (!url) {
+/** Notices published with the site (files live in /public/notices). Newest first. */
+const NOTICES = [
+  {
+    id: "acceptance-list-1",
+    title: "Acceptance List – 1",
+    subtitle: "List of accepted papers for AMRIT-2026",
+    date: "13 Dec 2026",
+    url: "/notices/AMRIT2026-Acceptance-List-1.pdf",
+    filename: "AMRIT2026-Acceptance-List-1.pdf",
+    isNew: true,
+  },
+];
+
+const DownloadIcon = ({ className = "h-4 w-4" }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M12 15V3" />
+  </svg>
+);
+
+const ExternalIcon = ({ className = "h-4 w-4" }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M15 3h6v6" />
+    <path d="M10 14 21 3" />
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+  </svg>
+);
+
+const PdfBadge = ({ className = "" }) => (
+  <span className={`flex shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600 ring-1 ring-red-100 ${className}`}>
+    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6" />
+      <path d="M8 13h8M8 17h5" />
+    </svg>
+  </span>
+);
+
+/** PDF preview. Browsers without a built-in PDF viewer (e.g. Chrome on Android) get open/download options instead. */
+function PdfPreview({ notice }) {
+  const canEmbed =
+    typeof navigator === "undefined" || navigator.pdfViewerEnabled !== false;
+
+  if (!canEmbed) {
     return (
-      <div className="p-6 text-center text-black/70">
-        No preview available for this notice.
+      <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
+        <PdfBadge className="h-14 w-14" />
+        <div>
+          <p className="font-semibold text-gray-900">{notice.filename}</p>
+          <p className="mt-1 text-sm text-gray-500">
+            Your browser can't preview PDFs here. Open or download the file to view it.
+          </p>
+        </div>
+        <a
+          href={notice.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#1d4ed8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1e40af]"
+        >
+          <ExternalIcon /> Open PDF
+        </a>
       </div>
     );
   }
 
-  // Images
-  if (contentType.startsWith("image/")) {
-    return (
-      <div className="max-h-[70vh] overflow-auto p-4">
-        <img src={url} alt="Notice" className="mx-auto rounded-lg" />
-      </div>
-    );
-  }
-
-  // PDF
-  if (contentType === "application/pdf") {
-    return (
-      <iframe
-        title="Notice PDF"
-        src={`${url}#toolbar=1&zoom=page-fit`}
-        className="w-full h-[70vh]"
-      />
-    );
-  }
-
-  // DOC / DOCX via Google Docs Viewer (works if public URL)
-  const docTypes = [
-    "application/msword",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  ];
-  if (docTypes.includes(contentType)) {
-    const gview = `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(
-      url
-    )}`;
-    return <iframe title="Notice Document" src={gview} className="w-full h-[70vh]" />;
-  }
-
-  // Fallback: try iframe; if blocked, advise download
   return (
-    <div className="p-6">
-      <div className="mb-3 text-black/70">
-        Preview not available for this file type (<code>{contentType}</code>).
-      </div>
-      <iframe title="Notice" src={url} className="w-full h-[60vh]" />
-    </div>
+    <iframe
+      title={notice.title}
+      src={`${notice.url}#view=FitH`}
+      className="h-full w-full bg-white"
+    />
   );
 }
 
-function NoticeModal({ open, onClose, notice }) {
-  return (
-    <dialog open={open} className="modal">
-      {/* Added bg-black text-white */}
-      <div className="modal-box max-w-5xl bg-black text-white">
-        <div className="flex items-start justify-between">
-          <h3 className="font-bold text-lg">{notice?.title}</h3>
-          <button onClick={onClose} className="btn btn-ghost btn-sm text-white">✕</button>
-        </div>
-
-        <div className="mt-4">
-          <Preview url={notice?.url} contentType={notice?.contentType} />
-        </div>
-
-        <div className="modal-action">
-          {notice?.url && (
-            <a href={notice.url} download={notice.filename}>
-              <button className="btn btn-primary">Download</button>
-            </a>
-          )}
-          <button className="btn" onClick={onClose}>Close</button>
-        </div>
-      </div>
-      <form method="dialog" className="modal-backdrop" onClick={onClose}>
-        <button>close</button>
-      </form>
-    </dialog>
-  );
-}
-
-/** The panel styled like your second screenshot */
-export default function NoticesPanel() {
-  /* Contentful-backed notices, kept for reference until the 2026 notices are published.
-  const [notices, setNotices] = useState(null);
-  const [error, setError] = useState("");
-  const [active, setActive] = useState(null);
-
+function NoticeModal({ notice, onClose }) {
+  // Close on Escape and lock background scroll while open
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const data = await fetchNotices();
-        if (mounted) setNotices(data);
-      } catch (e) {
-        setError(e.message || "Failed to load notices");
-      }
-    })();
-    return () => { mounted = false; };
-  }, []);
+    const onKey = (e) => e.key === "Escape" && onClose();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
 
-  const empty = useMemo(() => (Array.isArray(notices) && notices.length === 0), [notices]);
-  */
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notice-modal-title"
+    >
+      {/* Backdrop */}
+      <div
+        className="animate-notice-fade absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+        onClick={onClose}
+      />
+
+      {/* Panel */}
+      <div className="animate-notice-pop relative flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10">
+        {/* Header */}
+        <div className="flex items-start gap-4 bg-gradient-to-r from-[#1d4ed8] to-[#4f46e5] px-5 py-4 text-white sm:px-6">
+          <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 sm:flex">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6" />
+              <path d="M8 13h8M8 17h5" />
+            </svg>
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-widest text-white/70">
+              AMRIT-2026 · Notice
+            </p>
+            <h3 id="notice-modal-title" className="mt-0.5 text-lg font-bold leading-snug sm:text-xl">
+              {notice.title}
+            </h3>
+            <p className="mt-1 text-sm text-white/80">
+              {notice.subtitle} · Published {notice.date}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/25"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Preview */}
+        <div className="min-h-0 flex-1 bg-slate-100">
+          <PdfPreview notice={notice} />
+        </div>
+
+        {/* Footer */}
+        <div className="flex flex-col-reverse gap-2 border-t border-gray-200 bg-white px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="truncate text-xs text-gray-500">{notice.filename}</p>
+          <div className="flex gap-2">
+            <a
+              href={notice.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 sm:flex-none"
+            >
+              <ExternalIcon /> Open in new tab
+            </a>
+            <a
+              href={notice.url}
+              download={notice.filename}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#1d4ed8] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1e40af] sm:flex-none"
+            >
+              <DownloadIcon /> Download
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+export default function NoticesPanel() {
+  const [active, setActive] = useState(null);
+  const close = useCallback(() => setActive(null), []);
 
   return (
     <div className="w-full">
@@ -171,63 +236,41 @@ export default function NoticesPanel() {
         </div>
 
         {/* Body */}
-        <div className="p-2">
-          <p className="px-4 py-6 text-lg font-semibold text-gray-900">
-            To be updated
-          </p>
-
-          {/* Contentful-backed notices, kept for reference until the 2026 notices are published.
-          Loading / error / empty states
-          {!notices && !error && (
-            <div className="p-4">
-              <div className="skeleton h-4 w-2/3 mb-2"></div>
-              <div className="skeleton h-4 w-1/2 mb-2"></div>
-              <div className="skeleton h-4 w-2/5"></div>
-            </div>
-          )}
-          {error && (
-            <div className="p-4 text-red-600">Failed to load: {error}</div>
-          )}
-          {notices && empty && (
-            <div className="p-4 text-black/70">No announcements yet.</div>
-          )}
-
-          List
-          <ul className="divide-y divide-black/5">
-            {notices?.map((n) => (
-              <li key={n.id}>
-                <button
-                  className="w-full text-left px-4 py-3 hover:bg-black/5 flex items-start gap-3"
-                  onClick={() => setActive(n)}
-                >
-                  doc icon
-                  <span className="mt-1 text-blue-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><path d="M14 2v6h6"/></svg>
-                  </span>
-                  <div className="flex-1">
-                    <div className="font-medium">{n.title}</div>
-                    <div className="text-sm text-black/60">Click to view</div>
+        <ul className="divide-y divide-black/5 p-2">
+          {NOTICES.map((n) => (
+            <li key={n.id}>
+              <button
+                type="button"
+                onClick={() => setActive(n)}
+                className="group flex w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-blue-50"
+              >
+                <PdfBadge className="h-10 w-10" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-gray-900 group-hover:text-[#1d4ed8]">
+                      {n.title}
+                    </span>
+                    {n.isNew && (
+                      <span className="rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white animate-pulse">
+                        New
+                      </span>
+                    )}
                   </div>
-                  <span className="text-black/40 mt-1">
-                    chevron
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 18 6-6-6-6"/></svg>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          */}
-        </div>
+                  <div className="mt-0.5 text-sm text-gray-600">{n.subtitle}</div>
+                  <div className="mt-1 text-xs text-gray-400">
+                    {n.date} · PDF · Click to view
+                  </div>
+                </div>
+                <span className="mt-2 text-gray-400 transition group-hover:translate-x-0.5 group-hover:text-[#1d4ed8]">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 18 6-6-6-6" /></svg>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      {/* Modal */}
-      {/* Contentful-backed notices, kept for reference until the 2026 notices are published.
-      <NoticeModal
-        open={!!active}
-        onClose={() => setActive(null)}
-        notice={active}
-      />
-      */}
+      {active && <NoticeModal notice={active} onClose={close} />}
     </div>
   );
 }
