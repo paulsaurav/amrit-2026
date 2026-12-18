@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { NOTICES } from "../data/notices";
 
 /** Helper: Contentful fetch + asset resolution */
 /* Contentful-backed notices, kept for reference until the 2026 notices are published.
@@ -52,28 +53,6 @@ async function fetchNotices() {
   return notices;
 }
 */
-
-/** Notices published with the site (files live in /public/notices). Newest first. */
-const NOTICES = [
-  {
-    id: "acceptance-list-2",
-    title: "Acceptance List – 2",
-    subtitle: "List of accepted papers for AMRIT-2026",
-    date: "17 Dec 2026",
-    url: "/notices/AMRIT2026-Acceptance-List-2.pdf",
-    filename: "AMRIT2026-Acceptance-List-2.pdf",
-    isNew: true,
-  },
-  {
-    id: "acceptance-list-1",
-    title: "Acceptance List – 1",
-    subtitle: "List of accepted papers for AMRIT-2026",
-    date: "13 Dec 2026",
-    url: "/notices/AMRIT2026-Acceptance-List-1.pdf",
-    filename: "AMRIT2026-Acceptance-List-1.pdf",
-    isNew: false,
-  },
-];
 
 const DownloadIcon = ({ className = "h-4 w-4" }) => (
   <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -234,7 +213,7 @@ export default function NoticesPanel() {
   const close = useCallback(() => setActive(null), []);
 
   return (
-    <div className="w-full">
+    <div id="notices" className="w-full scroll-mt-24">
       <h2 className="text-2xl font-bold mt-2 text-gray-900">NOTICES</h2>
 
       {/* Card */}

@@ -1,21 +1,23 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const items = [
-  " Paper submission is open",
-  " Paper submission closes Dec 10, 2026",
-  " Registration closes Dec 18, 2026",
-  " Conference: Dec 23–24, 2026 (Assam University, Silchar)",
+  { text: "Check the notices below for the acceptance lists", href: "#notices" },
+  {
+    text: "Download the PPT format for presentations",
+    href: "/template/AMRIT-2026.pptx",
+    download: "AMRIT-2026.pptx",
+  },
+  { text: "Registration closes Dec 18, 2026", to: "/registration" },
+  {
+    text: "Conference: Dec 23–24, 2026 (Assam University, Silchar)",
+    to: "/registration",
+  },
 ];
 
 export default function Marquee() {
-  const navigate = useNavigate();
-
   return (
-    <div
-      className="relative w-full bg-blue-600 text-white h-10 overflow-hidden cursor-pointer"
-      onClick={() => navigate("/registration")}
-    >
+    <div className="relative w-full bg-blue-600 text-white h-10 overflow-hidden">
       {/* Scroll container */}
       <div className="marquee flex items-center h-full whitespace-nowrap">
         <MarqueeRow items={items} />
@@ -28,9 +30,21 @@ export default function Marquee() {
 function MarqueeRow({ items }) {
   return (
     <ul className="flex items-center gap-12 px-6 shrink-0 min-w-max">
-      {items.map((t, i) => (
-        <li key={i} className="font-semibold">
-          {t}
+      {items.map((item) => (
+        <li key={item.text} className="font-semibold">
+          {item.href ? (
+            <a
+              href={item.href}
+              download={item.download}
+              className="hover:underline"
+            >
+              {item.text}
+            </a>
+          ) : (
+            <Link to={item.to} className="hover:underline">
+              {item.text}
+            </Link>
+          )}
         </li>
       ))}
     </ul>

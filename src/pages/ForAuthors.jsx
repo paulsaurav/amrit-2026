@@ -59,6 +59,7 @@ const sections = [
     title: "Presentation and Registration",
     points: [
       "At least one author of each accepted paper must register for the conference and present the paper.",
+      "Presentations should be prepared using the official PPT format provided below.",
       "Accepted papers that are not registered or not presented will not be included in the proceedings.",
     ],
   },
@@ -107,6 +108,19 @@ export default function ForAuthors() {
               Download {t.name}
             </a>
           ))}
+        </div>
+
+        {/* PRESENTATION */}
+        <h2 className="mt-12 text-xl font-extrabold uppercase">Presentation Template</h2>
+        <p className="mt-3">Download the PPT format and prepare your conference presentation with it.</p>
+        <div className="mt-4 flex flex-col sm:flex-row gap-4">
+          <a
+            href="/template/AMRIT-2026.pptx"
+            download="AMRIT-2026.pptx"
+            className="btn btn-primary uppercase shadow-md"
+          >
+            Download PPT Format
+          </a>
         </div>
 
         {/* SUBMIT */}
