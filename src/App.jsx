@@ -1,5 +1,6 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import Home from './pages/Home'; 
 import ConferenceTracks from './pages/ConferenceTracks';
 import CommitteePage from './pages/CommitteePage';
@@ -30,6 +31,7 @@ const App = () => {
       <Route path="/paper-submission" element={<PaperSubmission />} />
       <Route path="/for-authors" element={<ForAuthors />} />
     </Routes>
+      <Analytics />
     </>
   );
 };
