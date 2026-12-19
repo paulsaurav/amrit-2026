@@ -10,7 +10,7 @@ const people = [
     profileHref: "#",
   },
   {
-    role: "Co-Patron",
+    role: "Patron",
     name: "Prof. Atri Deshamukha",
     title: "Dean, AESoPS, Assam University, Silchar",
     img: "/committee/Prof.Atri.jpg",

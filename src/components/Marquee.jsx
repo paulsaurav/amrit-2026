@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 const items = [
+  { text: "New: Acceptance List – 3 is now available", href: "#notices" },
   { text: "Check the notices below for the acceptance lists", href: "#notices" },
   {
     text: "Download the PPT format for presentations",
